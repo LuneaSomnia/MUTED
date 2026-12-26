@@ -1,0 +1,248 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-primary: #0B0D18;
+    --bg-secondary: #14182A;
+    --bg-elevated: #1D2340;
+    --text-primary: #F4F5FF;
+    --text-secondary: #B7BAD0;
+    --text-muted: #858BA6;
+
+    --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  html, body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Corner feedback animations (2s, non-stacking via fresh element mount) */
+@keyframes cornerMistIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  75% {
+    opacity: 0.92;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes toxicFumeWave {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translate3d(0, 8px, 0);
+    filter: blur(12px);
+  }
+  15% {
+    opacity: 0.95;
+    transform: scale(1) translate3d(0, 0, 0);
+    filter: blur(18px);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04) translate3d(-4px, -6px, 0);
+    filter: blur(22px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08) translate3d(2px, -12px, 0);
+    filter: blur(28px);
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes bubblePopIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mutedSheenSweep {
+  0% {
+    background-position: 140% 0%;
+  }
+  55%, 100% {
+    background-position: -90% 0%;
+  }
+}
+
+@keyframes ambientShift {
+  0% {
+    background-position: 0% 35%;
+  }
+  50% {
+    background-position: 100% 65%;
+  }
+  100% {
+    background-position: 0% 35%;
+  }
+}
+
+@keyframes emojiBurstFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+.animate-corner-mist {
+  animation: cornerMistIn 2000ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-toxic-fume {
+  animation: toxicFumeWave 2000ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-emoji-burst {
+  animation: emojiBurstFade 2000ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-star-twinkle {
+  animation: starTwinkle 900ms ease-in-out infinite;
+}
+
+.animate-bubble-pop {
+  animation: bubblePopIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-muted-sheen {
+  background-size: 240% 100%;
+  animation: mutedSheenSweep 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-ambient-gradient {
+  background-size: 220% 220%;
+  animation: ambientShift 11s ease-in-out infinite;
+}
+
+@keyframes auroraDriftA {
+  0% {
+    transform: translate3d(-4%, -3%, 0) rotate(-6deg) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) rotate(5deg) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-4%, -3%, 0) rotate(-6deg) scale(1);
+  }
+}
+
+@keyframes auroraDriftB {
+  0% {
+    transform: translate3d(4%, 3%, 0) rotate(6deg) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-5%, -4%, 0) rotate(-5deg) scale(0.98);
+  }
+  100% {
+    transform: translate3d(4%, 3%, 0) rotate(6deg) scale(1.04);
+  }
+}
+
+@keyframes auroraLinearSweep {
+  0% {
+    background-position: 0% 20%;
+  }
+  50% {
+    background-position: 100% 80%;
+  }
+  100% {
+    background-position: 0% 20%;
+  }
+}
+
+.animate-aurora-a {
+  animation: auroraDriftA 22s ease-in-out infinite;
+}
+
+.animate-aurora-b {
+  animation: auroraDriftB 28s ease-in-out infinite;
+}
+
+.animate-aurora-sweep {
+  background-size: 240% 240%;
+  animation: auroraLinearSweep 20s ease-in-out infinite;
+}
+
+@keyframes goldenLuminousReveal {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.985);
+    filter: brightness(1.45) drop-shadow(0 0 26px rgba(255, 240, 130, 0.95));
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.012);
+    filter: brightness(1.22) drop-shadow(0 0 22px rgba(255, 224, 92, 0.85));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) drop-shadow(0 0 0 rgba(255, 224, 92, 0));
+  }
+}
+
+.animate-golden-reveal {
+  animation: goldenLuminousReveal 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-corner-mist,
+  .animate-toxic-fume,
+  .animate-emoji-burst,
+  .animate-star-twinkle,
+  .animate-bubble-pop,
+  .animate-muted-sheen,
+  .animate-ambient-gradient,
+  .animate-aurora-a,
+  .animate-aurora-b,
+  .animate-aurora-sweep,
+  .animate-golden-reveal {
+    animation: none !important;
+  }
+}

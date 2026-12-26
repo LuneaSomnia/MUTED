@@ -1,0 +1,232 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function utcDateKey(ts) {
+      return string(ts.year())
+        + '-' + (ts.month() < 10 ? '0' : '') + string(ts.month())
+        + '-' + (ts.day() < 10 ? '0' : '') + string(ts.day());
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function userDocPath(userId) {
+      return /databases/$(database)/documents/users/$(userId);
+    }
+
+    function isValidArchetypeMap(m) {
+      return m is map
+        && m.keys().hasAll(['dismissive', 'provocateur', 'know_it_all', 'goalpost_mover', 'personal_attacker', 'mocking'])
+        && m.keys().hasOnly(['dismissive', 'provocateur', 'know_it_all', 'goalpost_mover', 'personal_attacker', 'mocking'])
+        && m.dismissive is number && m.dismissive >= 0 && m.dismissive <= 1000000
+        && m.provocateur is number && m.provocateur >= 0 && m.provocateur <= 1000000
+        && m.know_it_all is number && m.know_it_all >= 0 && m.know_it_all <= 1000000
+        && m.goalpost_mover is number && m.goalpost_mover >= 0 && m.goalpost_mover <= 1000000
+        && m.personal_attacker is number && m.personal_attacker >= 0 && m.personal_attacker <= 1000000
+        && m.mocking is number && m.mocking >= 0 && m.mocking <= 1000000;
+    }
+
+    function isValidBoundedStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= 64));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'username', 'casualPoints', 'dailyPoints',
+          'archetypePoints', 'lastDailyPlayedDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'username', 'casualPoints', 'dailyPoints',
+          'archetypePoints', 'lastDailyPlayedDate', 'selectedAvatarId', 'selectedMarginId',
+          'unlockedAvatarIds', 'unlockedMarginIds', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == request.auth.uid
+        && data.username is string && data.username.size() >= 1 && data.username.size() <= 32
+        && data.casualPoints is number && data.casualPoints >= 0 && data.casualPoints <= 1000000
+        && data.dailyPoints is number && data.dailyPoints >= 0 && data.dailyPoints <= 1000000
+        && isValidArchetypeMap(data.archetypePoints)
+        && data.lastDailyPlayedDate is string && data.lastDailyPlayedDate.size() <= 16
+        && (!('selectedAvatarId' in data) || (data.selectedAvatarId is string && data.selectedAvatarId.size() <= 64))
+        && (!('selectedMarginId' in data) || (data.selectedMarginId is string && data.selectedMarginId.size() <= 64))
+        && (!('unlockedAvatarIds' in data) || isValidBoundedStringList(data.unlockedAvatarIds, 6))
+        && (!('unlockedMarginIds' in data) || isValidBoundedStringList(data.unlockedMarginIds, 4))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMatchRecord(data, matchId) {
+      return data.keys().hasAll([
+          'matchId', 'uid', 'mode', 'archetypeId', 'totalPoints',
+          'classifiedCount', 'correctCount', 'countedForDaily', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'matchId', 'uid', 'mode', 'archetypeId', 'totalPoints',
+          'classifiedCount', 'correctCount', 'countedForDaily', 'createdAt'
+        ])
+        && data.matchId is string && data.matchId == matchId && isValidId(data.matchId)
+        && data.uid is string && data.uid == request.auth.uid
+        && (data.mode == 'casual' || data.mode == 'daily')
+        && data.archetypeId is string && data.archetypeId.size() <= 32
+        && data.totalPoints is number && data.totalPoints >= 0 && data.totalPoints <= 500
+        && data.classifiedCount is int && data.classifiedCount >= 0 && data.classifiedCount <= 500
+        && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= data.classifiedCount
+        && data.countedForDaily is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCollectibleUnlock(data, itemId) {
+      return data.keys().hasAll(['itemId', 'uid', 'type', 'name', 'tier', 'requiredPoints', 'unlockedAt'])
+        && data.keys().hasOnly(['itemId', 'uid', 'type', 'name', 'tier', 'requiredPoints', 'unlockedAt'])
+        && data.itemId is string && data.itemId == itemId && isValidId(data.itemId)
+        && data.uid is string && data.uid == request.auth.uid
+        && (data.type == 'avatar' || data.type == 'margin')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 64
+        && (data.tier == 'Novice' || data.tier == 'Competent' || data.tier == 'Proficient' || data.tier == 'Expert')
+        && data.requiredPoints is int
+        && (data.requiredPoints == 50 || data.requiredPoints == 100 || data.requiredPoints == 150 || data.requiredPoints == 200)
+        && data.unlockedAt is timestamp;
+    }
+
+    function isValidFeedbackQuota(data) {
+      return data.keys().hasAll(['dateKey', 'count', 'updatedAt'])
+        && data.keys().hasOnly(['dateKey', 'count', 'updatedAt'])
+        && isValidDateKey(data.dateKey)
+        && data.count is int && data.count >= 1 && data.count <= 5
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFeedbackEntry(data) {
+      return data.keys().hasAll(['authorUid', 'authorName', 'message', 'isPublic', 'dateKey', 'createdAt'])
+        && data.keys().hasOnly(['authorUid', 'authorName', 'message', 'isPublic', 'dateKey', 'createdAt'])
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 && data.authorUid == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 32
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 500
+        && data.isPublic is bool && data.isPublic == true
+        && isValidDateKey(data.dateKey)
+        && data.createdAt is timestamp;
+    }
+
+    function feedbackQuotaPath(uid, dateKey) {
+      return /databases/$(database)/documents/users/$(uid)/feedbackQuota/$(dateKey);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().uid == request.auth.uid;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'casualPoints', 'dailyPoints', 'archetypePoints',
+          'lastDailyPlayedDate', 'selectedAvatarId', 'selectedMarginId',
+          'unlockedAvatarIds', 'unlockedMarginIds', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /matches/{matchId} {
+        allow get: if isValidId(userId) && isValidId(matchId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(matchId)
+          && isOwner(userId)
+          && exists(userDocPath(userId))
+          && isValidMatchRecord(incoming(), matchId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /unlocks/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && exists(userDocPath(userId))
+          && isValidCollectibleUnlock(incoming(), itemId)
+          && incoming().unlockedAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /feedbackQuota/{dateKey} {
+        allow get: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isOwner(userId)
+          && isValidFeedbackQuota(incoming())
+          && incoming().dateKey == dateKey
+          && incoming().dateKey == utcDateKey(request.time)
+          && incoming().count == 1
+          && incoming().updatedAt == request.time;
+        allow update: if isValidFeedbackQuota(incoming())
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isOwner(userId)
+          && incoming().dateKey == existing().dateKey
+          && incoming().dateKey == utcDateKey(request.time)
+          && incoming().count == existing().count + 1
+          && incoming().count <= 5
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    match /feedback/{feedbackId} {
+      allow get: if isValidId(feedbackId) && existing().isPublic == true;
+      allow list: if existing().isPublic == true;
+      allow create: if isValidId(feedbackId)
+        && isSignedIn()
+        && isValidFeedbackEntry(incoming())
+        && incoming().dateKey == utcDateKey(request.time)
+        && incoming().createdAt == request.time
+        && (
+          (!exists(feedbackQuotaPath(request.auth.uid, incoming().dateKey))
+            && getAfter(feedbackQuotaPath(request.auth.uid, incoming().dateKey)).data.count == 1)
+          || (exists(feedbackQuotaPath(request.auth.uid, incoming().dateKey))
+            && getAfter(feedbackQuotaPath(request.auth.uid, incoming().dateKey)).data.count
+              == get(feedbackQuotaPath(request.auth.uid, incoming().dateKey)).data.count + 1
+            && getAfter(feedbackQuotaPath(request.auth.uid, incoming().dateKey)).data.count <= 5)
+        );
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

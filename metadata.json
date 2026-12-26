@@ -1,0 +1,8 @@
+{
+  "name": "Muted",
+  "description": "An interactive composure training game that helps players recognize, classify, and disarm online negativity and troll archetypes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

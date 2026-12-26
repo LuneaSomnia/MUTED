@@ -1,0 +1,297 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Stores an anonymous device-bound player's display username, Composure Points across Casual and Daily Challenge archetype tracks, daily lock date, unlocked collectible IDs, and equipped avatar/frame.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Anonymous Auth UID of the player."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Public display username chosen by the player."
+        },
+        "casualPoints": {
+          "type": "number",
+          "description": "Cumulative Composure Points earned in General Play mode."
+        },
+        "dailyPoints": {
+          "type": "number",
+          "description": "Cumulative Composure Points earned in Daily Challenge mode."
+        },
+        "archetypePoints": {
+          "type": "object",
+          "description": "Per-archetype Composure Points map."
+        },
+        "lastDailyPlayedDate": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "YYYY-MM-DD date string of the last counted Daily Challenge run."
+        },
+        "selectedAvatarId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Selected Counter-Persona avatar card ID."
+        },
+        "selectedMarginId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Selected General Play margin border ID."
+        },
+        "unlockedAvatarIds": {
+          "type": "array",
+          "description": "Bounded list (max 6) of unlocked Counter-Persona avatar IDs."
+        },
+        "unlockedMarginIds": {
+          "type": "array",
+          "description": "Bounded list (max 4) of unlocked General Play margin border IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "casualPoints",
+        "dailyPoints",
+        "archetypePoints",
+        "lastDailyPlayedDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Append-only record of a completed General Play or Daily Challenge match.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique match document ID."
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owning player UID."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["casual", "daily"],
+          "description": "Game mode played."
+        },
+        "archetypeId": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Daily archetype ID or empty string for General Play."
+        },
+        "totalPoints": {
+          "type": "number",
+          "description": "Composure Points earned in the match (0 to 500)."
+        },
+        "classifiedCount": {
+          "type": "number",
+          "description": "Total comments classified in the match."
+        },
+        "correctCount": {
+          "type": "number",
+          "description": "Total comments classified correctly."
+        },
+        "countedForDaily": {
+          "type": "boolean",
+          "description": "Whether this match counted toward the daily archetype."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server completion timestamp."
+        }
+      },
+      "required": [
+        "matchId",
+        "uid",
+        "mode",
+        "archetypeId",
+        "totalPoints",
+        "classifiedCount",
+        "correctCount",
+        "countedForDaily",
+        "createdAt"
+      ]
+    },
+    "CollectibleUnlock": {
+      "title": "CollectibleUnlock",
+      "description": "Permanent record of an unlocked Counter-Persona avatar card or General Play margin border.",
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique collectible item ID."
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owning player UID."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["avatar", "margin"],
+          "description": "Collectible type."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Display name of the unlocked collectible."
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["Novice", "Competent", "Proficient", "Expert"],
+          "description": "Unlock tier."
+        },
+        "requiredPoints": {
+          "type": "number",
+          "description": "Point threshold required to unlock (50, 100, 150, or 200)."
+        },
+        "unlockedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server unlock timestamp."
+        }
+      },
+      "required": [
+        "itemId",
+        "uid",
+        "type",
+        "name",
+        "tier",
+        "requiredPoints",
+        "unlockedAt"
+      ]
+    },
+    "FeedbackEntry": {
+      "title": "FeedbackEntry",
+      "description": "Public player feedback comment containing only the chosen profile name and feedback text.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the feedback author."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Display name from the author's profile."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Feedback text submitted by the player."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Public visibility flag for the community feedback wall."
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "UTC YYYY-MM-DD date string enforcing the 5/day per-account limit."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "authorUid",
+        "authorName",
+        "message",
+        "isPublic",
+        "dateKey",
+        "createdAt"
+      ]
+    },
+    "FeedbackQuota": {
+      "title": "FeedbackQuota",
+      "description": "Per-user daily feedback submission counter enforcing a strict maximum of 5 submissions per UTC day.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "UTC YYYY-MM-DD date string matching the document ID."
+        },
+        "count": {
+          "type": "number",
+          "description": "Number of feedback entries submitted on dateKey (1 to 5)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "dateKey",
+        "count",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Device-bound anonymous player profile and progression, private to the owning UID."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Append-only match completion history for the owning player."
+    },
+    "/users/{userId}/unlocks/{itemId}": {
+      "schema": { "$ref": "#/entities/CollectibleUnlock" },
+      "description": "Permanently unlocked Counter-Persona avatar cards and margin borders for the owning player."
+    },
+    "/users/{userId}/feedbackQuota/{dateKey}": {
+      "schema": { "$ref": "#/entities/FeedbackQuota" },
+      "description": "Daily per-account feedback counter enforcing the 5 reviews per UTC day cap."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackEntry" },
+      "description": "Public community feedback entries readable by any visitor and writable by authenticated users within their 5/day quota."
+    }
+  }
+}
